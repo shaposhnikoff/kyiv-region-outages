@@ -13,11 +13,11 @@ Set `DTEK_SCHEDULE_URL`, `TELEGRAM_SCHEDULE_URL`, and `PUBLISHED_SCHEDULE_URL` a
 ## Local checks
 
 ```sh
-npm ci
-npm run lint
-npm test
+uv sync --locked
+uv run ruff check .
+uv run python -m pytest
 ```
 
-For a live refresh, export the input URL variables, run `npx playwright install chromium`, then run `npm run refresh`. The default local output is `data/kyiv-region.json`. To replay a saved operator snapshot, run `npm run refresh -- --html FILE ISO_TIMESTAMP OUTPUT`.
+For a live refresh, export the input URL variables, run `uv run playwright install chromium`, then run `uv run python -m outage_feed`. The default local output is `data/kyiv-region.json`. To replay a saved operator snapshot, run `uv run python -m outage_feed --html FILE ISO_TIMESTAMP OUTPUT`.
 
 The checked-in seed was generated from the DTEK Kyiv Oblast schedule. This project is independently operated. The JSON describes planned outage windows.
