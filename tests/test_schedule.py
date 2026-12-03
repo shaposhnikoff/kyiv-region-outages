@@ -98,12 +98,14 @@ def test_telegram_schedule() -> None:
 
 
 def test_refresh_policy() -> None:
-    """Renew unchanged operator data after six hours and reject rollbacks."""
+    """Renew unchanged operator data after 30 minutes and reject rollbacks."""
     html = dtek_html(SEED_SCHEDULE["fact"])
     initial = parse_dtek(html, NOW)
     soon = parse_dtek(html, NOW + timedelta(minutes=1))
-    later = parse_dtek(html, NOW + timedelta(hours=6))
+    just_below = parse_dtek(html, NOW + timedelta(minutes=29, seconds=59))
+    later = parse_dtek(html, NOW + timedelta(minutes=30))
     assert not should_publish(soon, initial)
+    assert not should_publish(just_below, initial)
     assert should_publish(later, initial)
     with pytest.raises(ValueError, match="roll back"):
         should_publish(initial, soon)

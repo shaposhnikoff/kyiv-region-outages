@@ -156,6 +156,6 @@ def should_publish(candidate: Json, current: Json | None) -> bool:
         previous = datetime.strptime(current["fact"]["update"], REVISION)
         if revision < previous:
             raise ValueError("Candidate would roll back the published revision")
-    return age >= timedelta(hours=6) or any(
+    return age >= timedelta(minutes=30) or any(
         candidate["meta"][key] != current["meta"][key] for key in ("contentHash", "attentionHash")
     )
