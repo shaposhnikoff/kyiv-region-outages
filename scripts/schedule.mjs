@@ -128,16 +128,17 @@ export function shouldPublish(candidate, current) {
   if (fetchedAt <= Date.parse(current.lastUpdated) || candidate.fact.today < current.fact.today) {
     throw new Error('Candidate would roll back the published schedule');
   }
-  if (candidate.fact.today === current.fact.today) {
-    const candidateIsTelegram = candidate.meta.source === 'telegram';
-    const currentIsTelegram = current.meta.source === 'telegram';
-    if (candidateIsTelegram && !currentIsTelegram) {
-      if (groups.some((group) => hours.some((hour) =>
-        candidate.fact.data[candidate.fact.today][group][hour] !== current.fact.data[current.fact.today][group][hour]))) {
-        throw new Error('Telegram conflicts with the published DTEK schedule');
-      }
-      return false;
+  const candidateIsTelegram = candidate.meta.source === 'telegram';
+  const currentIsTelegram = current.meta.source === 'telegram';
+  const publishedDay = current.fact.data[candidate.fact.today];
+  if (candidateIsTelegram && !currentIsTelegram && publishedDay) {
+    const candidateDay = candidate.fact.data[candidate.fact.today];
+    if (groups.some((group) => hours.some((hour) => candidateDay[group][hour] !== publishedDay[group][hour]))) {
+      throw new Error('Telegram conflicts with the published DTEK schedule');
     }
+    return candidate.fact.today !== current.fact.today;
+  }
+  if (candidate.fact.today === current.fact.today) {
     if (!candidateIsTelegram && currentIsTelegram) return true;
     if (revisionKey(candidate.fact.update) < revisionKey(current.fact.update)) {
       throw new Error('Candidate would roll back the published revision');

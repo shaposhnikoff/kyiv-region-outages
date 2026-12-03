@@ -49,6 +49,12 @@ test('Telegram fallback maps half-hours, requires all groups and cannot override
     ['yes', 'second', 'no', 'second', 'no']);
   assert.throws(() => parseTelegram(telegramHtml(groups.slice(1).join('')), now, seed.preset, 'regional'), /12 groups/);
   assert.throws(() => shouldPublish(fallback, seed), /conflicts/);
+  const yesterday = structuredClone(seed);
+  const previousDay = yesterday.fact.today - 86_400;
+  yesterday.fact.today = previousDay;
+  yesterday.fact.data[previousDay] = structuredClone(seed.fact.data[seed.fact.today]);
+  yesterday.lastUpdated = '2026-12-03T21:45:00Z';
+  assert.throws(() => shouldPublish(fallback, yesterday), /conflicts/);
   const official = parseSchedule(htmlWithFact(seed.fact), new Date(now.getTime() + 60_000));
   assert.equal(shouldPublish(official, fallback), true);
 });
