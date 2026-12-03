@@ -1,0 +1,61 @@
+name: Refresh outage feed
+
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: kyiv-oblast-feed
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      updated: ${{ steps.schedule.outputs.updated }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Fetch and validate the schedule
+        id: schedule
+        run: npm run refresh
+        env:
+          DTEK_SCHEDULE_URL: ${{ vars.DTEK_SCHEDULE_URL }}
+          TELEGRAM_SCHEDULE_URL: ${{ vars.TELEGRAM_SCHEDULE_URL }}
+          PUBLISHED_SCHEDULE_URL: ${{ vars.PUBLISHED_SCHEDULE_URL }}
+          SCHEDULE_OUTPUT: _site/data/kyiv-region.json
+      - uses: actions/upload-pages-artifact@v5.0.0
+        if: steps.schedule.outputs.updated == 'true'
+        with:
+          path: _site
+          retention-days: 1
+
+  publish:
+    needs: fetch
+    if: needs.fetch.outputs.updated == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the JSON feed
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
