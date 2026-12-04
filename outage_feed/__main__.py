@@ -131,13 +131,11 @@ def main() -> None:
         return
     current = read_published()
     candidate = fetch_schedule(current)
-    if not should_publish(candidate, current):
-        print("Published schedule remains current")
-        return
-    write_schedule(Path(os.environ.get("SCHEDULE_OUTPUT", "data/kyiv-region.json")), candidate)
-    if output := os.environ.get("GITHUB_OUTPUT"):
-        with Path(output).open("a") as file:
-            file.write("updated=true\n")
+    schedule = candidate
+    if current is not None and not should_publish(candidate, current):
+        print("Telegram repeats the published DTEK schedule. Republishing it unchanged.")
+        schedule = current
+    write_schedule(Path(os.environ.get("SCHEDULE_OUTPUT", "data/kyiv-region.json")), schedule)
 
 
 if __name__ == "__main__":

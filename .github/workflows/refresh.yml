@@ -12,21 +12,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  fetch:
+  refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     permissions:
       contents: read
       packages: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     # Python, dependencies and Chromium are prebuilt by runner-image.yml.
     container:
       image: ghcr.io/${{ github.repository }}/runner:main
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
-    outputs:
-      updated: ${{ steps.schedule.outputs.updated }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +37,6 @@ jobs:
       - name: Stage the schedule page
         run: mkdir -p _site && cp -R site/. _site/
       - name: Fetch and validate the schedule
-        id: schedule
         run: /opt/venv/bin/python -m outage_feed
         env:
           DTEK_SCHEDULE_URL: ${{ vars.DTEK_SCHEDULE_URL }}
@@ -42,22 +44,9 @@ jobs:
           PUBLISHED_SCHEDULE_URL: ${{ vars.PUBLISHED_SCHEDULE_URL }}
           SCHEDULE_OUTPUT: _site/data/kyiv-region.json
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: steps.schedule.outputs.updated == 'true'
         with:
           path: _site
           retention-days: 1
-
-  publish:
-    needs: fetch
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy the JSON feed
+      - name: Deploy the page and the JSON feed
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
