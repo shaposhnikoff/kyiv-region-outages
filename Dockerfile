@@ -1,6 +1,6 @@
 # Runner image for the refresh workflow: Python, locked runtime dependencies,
 # Chromium headless shell and its system libraries, all baked in once.
-FROM ghcr.io/astral-sh/uv:0.13.6 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
 
 FROM debian:bookworm-slim
 
