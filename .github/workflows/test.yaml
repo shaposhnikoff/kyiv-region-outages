@@ -1,7 +1,7 @@
 name: 📅 Schedule Workflow Dispatch
 on:
   schedule:
-    - cron: '* */1 * * *' # every hour
+    - cron: '*/15 * * * *' # every hour
   workflow_dispatch:
     inputs:
       date:
