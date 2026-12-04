@@ -18,21 +18,22 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      packages: read
+    # Python, dependencies and Chromium are prebuilt by runner-image.yml.
+    container:
+      image: ghcr.io/${{ github.repository }}/runner:main
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     outputs:
       updated: ${{ steps.schedule.outputs.updated }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          version: '0.13.6'
-          enable-cache: true
-      - run: uv sync --locked --no-dev
-      - run: uv run --locked --no-dev playwright install --with-deps chromium
       - name: Fetch and validate the schedule
         id: schedule
-        run: uv run --locked --no-dev python -m outage_feed
+        run: /opt/venv/bin/python -m outage_feed
         env:
           DTEK_SCHEDULE_URL: ${{ vars.DTEK_SCHEDULE_URL }}
           TELEGRAM_SCHEDULE_URL: ${{ vars.TELEGRAM_SCHEDULE_URL }}
