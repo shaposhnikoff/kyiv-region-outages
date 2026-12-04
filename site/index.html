@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Графік відключень світла, Київська область</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-state="loading">
+<main>
+<h1>Графік відключень світла, Київська область</h1>
+<noscript>Для перегляду графіка потрібен JavaScript.</noscript>
+<p id="status" role="alert">Завантаження…</p>
+<p class="meta">
+<label for="day">День</label>
+<select id="day" hidden></select>
+<span id="date"></span>
+</p>
+<p class="meta">Оновлено ДТЕК: <span id="update"></span></p>
+<p id="note" hidden></p>
+<ul id="legend">
+<li><span class="cell" data-state="on"></span> світло є</li>
+<li><span class="cell" data-state="off"></span> світла немає</li>
+<li><span class="cell" data-state="maybe"></span> можливе відключення</li>
+</ul>
+<div class="scroll">
+<table id="schedule" hidden>
+<caption></caption>
+<thead></thead>
+<tbody></tbody>
+</table>
+</div>
+<p class="meta"><a href="data/kyiv-region.json">JSON</a></p>
+</main>
+</body>
+</html>
