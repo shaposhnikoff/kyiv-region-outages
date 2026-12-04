@@ -132,7 +132,7 @@ def parse_dtek(html: str, now: datetime, attempt: int = 1) -> Json:
 
 
 def should_publish(candidate: Json, current: Json | None) -> bool:
-    """Publish changes and periodic freshness, preserving verified operator data."""
+    """Publish every valid refresh, preserving verified operator data and rejecting rollbacks."""
     if current is None:
         return True
     age = datetime.fromisoformat(candidate["lastUpdated"]) - datetime.fromisoformat(
@@ -149,13 +149,10 @@ def should_publish(candidate: Json, current: Json | None) -> bool:
         if candidate["fact"]["data"][str(new_day)] != published_day:
             raise ValueError("Telegram conflicts with the published DTEK schedule")
         return new_day != current_day
-    if new_day == current_day:
-        if current_telegram and not new_telegram:
-            return True
+    # DTEK may replace a Telegram fallback for the same day regardless of revision time.
+    if new_day == current_day and not (current_telegram and not new_telegram):
         revision = datetime.strptime(candidate["fact"]["update"], REVISION)
         previous = datetime.strptime(current["fact"]["update"], REVISION)
         if revision < previous:
             raise ValueError("Candidate would roll back the published revision")
-    return age >= timedelta(minutes=30) or any(
-        candidate["meta"][key] != current["meta"][key] for key in ("contentHash", "attentionHash")
-    )
+    return True

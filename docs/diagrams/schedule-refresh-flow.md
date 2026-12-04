@@ -11,9 +11,10 @@ flowchart TD
     Telegram --> Fallback{Complete dated post for all groups?}
     Fallback -->|Yes| Compare
     Fallback -->|No| Keep[Keep published JSON and report failure]
-    Compare --> Publish{Eligible changed content or freshness renewal?}
-    Publish -->|Yes| Site[Deploy the page and the JSON file to Pages]
+    Compare --> Publish{Telegram repeats the published DTEK day?}
+    Publish -->|No| Site[Deploy the page and the new JSON file to Pages]
+    Publish -->|Yes| Existing[Deploy the page with the current JSON unchanged]
     Site --> Browser[Browser page reads the JSON feed and draws the table]
-    Publish -->|No| Existing[Keep the current publication]
+    Existing --> Browser
     Compare -->|Conflicting fallback or rollback| Keep
 ```
