@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env*
+!.env.example
 /data/*.tmp
 /_site/
 /data/kyiv-region.json

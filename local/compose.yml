@@ -1,0 +1,7 @@
+services:
+  publisher:
+    build:
+      context: ..
+      dockerfile: local/Dockerfile
+    restart: unless-stopped
+    env_file: .env
