@@ -2,3 +2,7 @@
 !pyproject.toml
 !uv.lock
 !.python-version
+!outage_feed/
+!seed/
+!site/
+!local/
